@@ -1,0 +1,21 @@
+name: Purge verified sensitive history
+on:
+  push:
+    branches: [cleanup/purge-verified-history]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rewrite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Install pinned rewrite tool
+        run: python3 -m pip install --user git-filter-repo==2.47.0
+      - name: Verify backups and trees, rewrite, lease push and re-clone
+        run: python3 scripts/purge-verified-history.py
+        env:
+          GH_REWRITE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
